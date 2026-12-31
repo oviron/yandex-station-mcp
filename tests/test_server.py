@@ -5,6 +5,7 @@ import subprocess
 import sys
 from importlib.metadata import version
 
+import httpx
 import pytest
 
 from yandex_station_mcp import server, session
@@ -159,3 +160,39 @@ async def test_actions_on_one_speaker_do_not_mix(fake):
             started.append(step)
     assert sorted(started) == ["два", "один"]
     assert len(scenarios) == 1
+
+
+async def _error_text(tool, args):
+    """What the client gets when a tool fails."""
+    try:
+        result = await server.mcp.call_tool(tool, args)
+    except server.ToolError as exc:  # mcp 1.x raises
+        return str(exc)
+    assert result.is_error  # mcp 2.x returns an error result
+    return result.content[0].text
+
+
+@pytest.mark.parametrize("tool", ["list_speakers", "say"])
+@pytest.mark.parametrize(
+    ("answer", "reason"),
+    [
+        (
+            httpx.ConnectError("no route to host"),
+            "request to Yandex failed: ConnectError no route",
+        ),
+        (httpx.ReadTimeout(""), "request to Yandex failed: ReadTimeout"),
+        (httpx.Response(200, text="<html>"), "JSONDecodeError"),
+        (httpx.Response(200, json={"status": "error"}), "the Yandex login has expired"),
+    ],
+)
+async def test_cloud_failure_reaches_the_client(monkeypatch, tool, answer, reason):
+    def handle(request):
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    web = session.Session("SECRET", transport=httpx.MockTransport(handle))
+    monkeypatch.setattr(server, "_quasar", session.Quasar(web))
+    args = {"speaker": "мини", "text": "привет"} if tool == "say" else {}
+    text = await _error_text(tool, args)
+    assert reason in text and "SECRET" not in text

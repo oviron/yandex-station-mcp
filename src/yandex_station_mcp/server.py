@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import functools
 import logging
+from collections.abc import Awaitable, Callable
 from importlib.metadata import version
 from typing import Annotated, Any
 
+import httpx
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -37,6 +40,29 @@ class StationError(ToolError):
     """An error whose message the client should see."""
 
 
+def _tool(annotations: ToolAnnotations) -> Callable[[Callable], Callable]:
+    """Register a tool whose errors reach the client: the SDK hides all but ToolError."""
+
+    def decorator(fn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[Any]]:
+        @functools.wraps(fn)
+        async def run(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return await fn(*args, **kwargs)
+            except ToolError:
+                raise
+            except YandexError as exc:
+                raise StationError(str(exc)) from exc
+            except httpx.RequestError as exc:  # the text of a timeout is often empty
+                reason = f"{type(exc).__name__} {exc}".strip()
+                raise StationError(f"request to Yandex failed: {reason}") from exc
+            except Exception as exc:
+                raise StationError(f"{type(exc).__name__}: {exc}") from exc
+
+        return mcp.tool(annotations=annotations)(run)
+
+    return decorator
+
+
 def _get() -> Quasar:
     global _quasar
     if _quasar is None:
@@ -65,26 +91,20 @@ async def _speaker(ref: str) -> dict[str, Any]:
 
 
 async def _run(ref: str, capability: dict[str, Any], what: str) -> dict[str, Any]:
-    try:
-        sp = await _speaker(ref)
-        if not sp["online"]:
-            raise StationError(f"{sp['name']} is offline")
-        await _get().run(sp["id"], capability)
-        return {"speaker": sp["name"], "household": sp["household"], "done": what}
-    except YandexError as e:
-        raise StationError(str(e)) from e
+    sp = await _speaker(ref)
+    if not sp["online"]:
+        raise StationError(f"{sp['name']} is offline")
+    await _get().run(sp["id"], capability)
+    return {"speaker": sp["name"], "household": sp["household"], "done": what}
 
 
-@mcp.tool(annotations=READ_ONLY)
+@_tool(READ_ONLY)
 async def list_speakers() -> list[dict[str, Any]]:
     """Yandex Stations of the account: id, name, home, room, model platform, online."""
-    try:
-        return await _get().speakers()
-    except YandexError as e:
-        raise StationError(str(e)) from e
+    return await _get().speakers()
 
 
-@mcp.tool(annotations=AUDIBLE)
+@_tool(AUDIBLE)
 async def say(
     speaker: Annotated[str, Field(description="Speaker id, name or room")],
     text: Annotated[str, Field(description="What the speaker says aloud", max_length=1000)],
@@ -93,7 +113,7 @@ async def say(
     return await _run(speaker, tts(text), "said")
 
 
-@mcp.tool(annotations=AUDIBLE)
+@_tool(AUDIBLE)
 async def command(
     speaker: Annotated[str, Field(description="Speaker id, name or room")],
     text: Annotated[
@@ -105,7 +125,7 @@ async def command(
     return await _run(speaker, text_action(text), f"command: {text}")
 
 
-@mcp.tool(annotations=AUDIBLE)
+@_tool(AUDIBLE)
 async def set_volume(
     speaker: Annotated[str, Field(description="Speaker id, name or room")],
     level: Annotated[int, Field(description="Volume 0-10", ge=0, le=10)],

@@ -62,13 +62,13 @@ uv tool install git+https://github.com/oviron/yandex-station-mcp
 
 If the shell does not find the command afterwards, run `uv tool update-shell` and open a new terminal.
 
-To stay on one release, add its tag: `@v0.1.1` at the end of the address.
+To stay on one release, add its tag: `@v0.1.2` at the end of the address.
 [Releases](https://github.com/oviron/yandex-station-mcp/releases) also have the wheel, `SHA256SUMS` and a build
 attestation, which you can check with the GitHub CLI:
 
 ```bash
-gh release download v0.1.1 --repo oviron/yandex-station-mcp --pattern '*.whl'
-gh attestation verify yandex_station_mcp-0.1.1-py3-none-any.whl --repo oviron/yandex-station-mcp
+gh release download v0.1.2 --repo oviron/yandex-station-mcp --pattern '*.whl'
+gh attestation verify yandex_station_mcp-0.1.2-py3-none-any.whl --repo oviron/yandex-station-mcp
 ```
 
 ## Sign in
@@ -226,6 +226,7 @@ Uninstalling does not end the login on the server side; see [above](#security-an
 | `speaker ... is ambiguous or unknown` | The message lists the speakers it knows. Use the id if two have the same name.                          |
 | `... is offline`                      | Yandex reports the speaker as disconnected. Check its power and Wi-Fi.                                  |
 | `QR login timed out`                  | Run `login` again, with a larger `--timeout` if you need more time.                                     |
+| `request to Yandex failed: ...`       | No connection to Yandex, or no answer in time. Check the network and try again.                         |
 
 If the client cannot start the server at all, use the full path to the command, as in the Claude Desktop example.
 
