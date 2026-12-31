@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from importlib.metadata import version
 from typing import Annotated, Any
 
 from mcp.types import ToolAnnotations
@@ -12,8 +13,14 @@ try:  # mcp >= 2: FastMCP was renamed to MCPServer
     from mcp.server.mcpserver import MCPServer
     from mcp.server.mcpserver.exceptions import ToolError
 except ImportError:  # mcp 1.x
-    from mcp.server.fastmcp import FastMCP as MCPServer
+    from mcp.server.fastmcp import FastMCP
     from mcp.server.fastmcp.exceptions import ToolError
+
+    def MCPServer(name: str, version: str) -> FastMCP:  # noqa: N802
+        server = FastMCP(name)
+        server._mcp_server.version = version  # FastMCP has no argument for it
+        return server
+
 
 from .session import Quasar, Session, YandexError, load_account, text_action, tts
 
@@ -22,7 +29,7 @@ AUDIBLE = ToolAnnotations(destructiveHint=True, idempotentHint=False, openWorldH
 
 logging.getLogger("httpx").setLevel(logging.WARNING)  # its INFO lines carry login URLs
 
-mcp = MCPServer("yandex-station")
+mcp = MCPServer("yandex-station", version=version("yandex-station-mcp"))
 _quasar: Quasar | None = None
 
 

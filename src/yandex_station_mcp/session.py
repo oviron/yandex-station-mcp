@@ -45,8 +45,7 @@ def load_account(path: Path | None = None) -> dict[str, Any] | None:
 
 def save_account(data: dict[str, Any], path: Path | None = None) -> None:
     path = path or config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    os.chmod(path.parent, 0o700)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
@@ -257,6 +256,7 @@ def text_action(text: str) -> dict[str, Any]:
 class Quasar:
     def __init__(self, session: Session):
         self.s = session
+        self._locks: dict[str, asyncio.Lock] = {}
 
     async def speakers(self) -> list[dict[str, Any]]:
         data = await self.s.request("GET", f"{QUASAR}/m/v3/user/devices")
@@ -291,12 +291,16 @@ class Quasar:
         return None
 
     async def run(self, device_id: str, capability: dict[str, Any]) -> None:
-        """Point the speaker's helper scenario at this action and run it."""
+        """Point the speaker's helper scenario at this action and run it.
+
+        One action at a time per speaker: they share the scenario.
+        """
         payload = scenario(device_id, capability)
-        sid = await self._scenario_id(device_id)
-        if sid is None:
-            res = await self.s.request("POST", f"{QUASAR}/m/v4/user/scenarios", json=payload)
-            sid = res["scenario_id"]
-        else:
-            await self.s.request("PUT", f"{QUASAR}/m/v4/user/scenarios/{sid}", json=payload)
-        await self.s.request("POST", f"{QUASAR}/m/user/scenarios/{sid}/actions")
+        async with self._locks.setdefault(device_id, asyncio.Lock()):
+            sid = await self._scenario_id(device_id)
+            if sid is None:
+                res = await self.s.request("POST", f"{QUASAR}/m/v4/user/scenarios", json=payload)
+                sid = res["scenario_id"]
+            else:
+                await self.s.request("PUT", f"{QUASAR}/m/v4/user/scenarios/{sid}", json=payload)
+            await self.s.request("POST", f"{QUASAR}/m/user/scenarios/{sid}/actions")

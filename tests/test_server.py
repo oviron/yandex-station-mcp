@@ -1,3 +1,10 @@
+import asyncio
+import json
+import stat
+import subprocess
+import sys
+from importlib.metadata import version
+
 import pytest
 
 from yandex_station_mcp import server, session
@@ -91,3 +98,64 @@ async def test_unknown_speaker(fake):
     fake([])
     with pytest.raises(server.StationError, match="speakers"):
         await server.command("Кухня", "стоп")
+
+
+def test_server_reports_its_version():
+    init = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "0"},
+        },
+    }
+    with subprocess.Popen(
+        [sys.executable, "-m", "yandex_station_mcp.cli"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as proc:
+        proc.stdin.write(json.dumps(init) + "\n")
+        proc.stdin.flush()
+        info = json.loads(proc.stdout.readline())["result"]["serverInfo"]
+        proc.stdin.close()
+    assert info["version"] == version("yandex-station-mcp")
+
+
+def test_only_a_new_folder_is_made_private(tmp_path):
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    shared.chmod(0o755)
+    for folder, mode in ((shared, 0o755), (tmp_path / "new", 0o700)):
+        path = folder / "account.json"
+        session.save_account({}, path)
+        assert stat.S_IMODE(folder.stat().st_mode) == mode
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+async def test_actions_on_one_speaker_do_not_mix(fake):
+    scenarios = []
+    fs = fake(scenarios)
+    plain = fs.request
+
+    async def slow(method, url, **kw):
+        res = await plain(method, url, **kw)
+        if res.get("scenario_id"):
+            trigger = {"type": "scenario.trigger.voice", "value": session.encode("aaaa-1")}
+            scenarios.append({"id": "new", "triggers": [trigger]})
+        await asyncio.sleep(0)
+        return res
+
+    fs.request = slow
+    await asyncio.gather(server.say("мини", "один"), server.say("мини", "два"))
+    started, step = [], None
+    for method, url, body in fs.calls:
+        if body:
+            item = body["steps"][0]["parameters"]["items"][0]
+            step = item["value"]["capabilities"][0]["state"]["value"]["text"]
+        elif method == "POST" and url.endswith("/actions"):
+            started.append(step)
+    assert sorted(started) == ["два", "один"]
+    assert len(scenarios) == 1
