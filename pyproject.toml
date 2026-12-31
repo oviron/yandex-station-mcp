@@ -1,7 +1,7 @@
 [project]
 name = "yandex-station-mcp"
 version = "0.1.0"
-description = "MCP server for Yandex Stations through the Yandex cloud: speak text and send commands to Alice"
+description = "MCP server for Yandex Stations over the Yandex cloud: speak text, send Alice a command, set the volume"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -10,6 +10,11 @@ dependencies = [
     "httpx>=0.27",
     "segno>=1.6",
 ]
+
+[project.urls]
+Repository = "https://github.com/oviron/yandex-station-mcp"
+Changelog = "https://github.com/oviron/yandex-station-mcp/blob/main/CHANGELOG.md"
+Issues = "https://github.com/oviron/yandex-station-mcp/issues"
 
 [project.scripts]
 yandex-station-mcp = "yandex_station_mcp.cli:main"
