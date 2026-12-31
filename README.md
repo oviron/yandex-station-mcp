@@ -219,14 +219,14 @@ Uninstalling does not end the login on the server side; see [above](#security-an
 
 ## Troubleshooting
 
-| Message                               | What to do                                                                                              |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `not logged in`                       | Run `yandex-station-mcp login`.                                                                         |
-| `the Yandex login has expired`        | The x-token no longer works. Run `yandex-station-mcp login`, then restart the MCP server or the client. |
-| `speaker ... is ambiguous or unknown` | The message lists the speakers it knows. Use the id if two have the same name.                          |
-| `... is offline`                      | Yandex reports the speaker as disconnected. Check its power and Wi-Fi.                                  |
-| `QR login timed out`                  | Run `login` again, with a larger `--timeout` if you need more time.                                     |
-| `request to Yandex failed: ...`       | No connection to Yandex, or no answer in time. Check the network and try again.                         |
+| Message                               | What to do                                                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `not logged in`                       | Run `yandex-station-mcp login`.                                                                                                       |
+| `the Yandex login has expired`        | The x-token no longer works. Run `yandex-station-mcp login`, then restart the MCP server or the client.                               |
+| `speaker ... is ambiguous or unknown` | The message lists the speakers it knows. Use the id if two have the same name.                                                        |
+| `... is offline`                      | Yandex reports the speaker as disconnected. Check its power and Wi-Fi.                                                                |
+| `QR login timed out`                  | Run `login` again, with a larger `--timeout` if you need more time.                                                                   |
+| `request to Yandex failed: ...`       | No connection to Yandex, or no answer in time. Check the network. The speaker may still have done it: ask before repeating a command. |
 
 If the client cannot start the server at all, use the full path to the command, as in the Claude Desktop example.
 

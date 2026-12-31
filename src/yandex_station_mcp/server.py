@@ -52,11 +52,11 @@ def _tool(annotations: ToolAnnotations) -> Callable[[Callable], Callable]:
                 raise
             except YandexError as exc:
                 raise StationError(str(exc)) from exc
-            except httpx.RequestError as exc:  # the text of a timeout is often empty
-                reason = f"{type(exc).__name__} {exc}".strip()
-                raise StationError(f"request to Yandex failed: {reason}") from exc
+            except httpx.RequestError as exc:
+                # Not str(exc): it can quote a header with the token.
+                raise StationError(f"request to Yandex failed: {type(exc).__name__}") from exc
             except Exception as exc:
-                raise StationError(f"{type(exc).__name__}: {exc}") from exc
+                raise StationError(f"unexpected {type(exc).__name__}") from exc
 
         return mcp.tool(annotations=annotations)(run)
 

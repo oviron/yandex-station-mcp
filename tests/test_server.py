@@ -178,9 +178,13 @@ async def _error_text(tool, args):
     [
         (
             httpx.ConnectError("no route to host"),
-            "request to Yandex failed: ConnectError no route",
+            "request to Yandex failed: ConnectError",
         ),
         (httpx.ReadTimeout(""), "request to Yandex failed: ReadTimeout"),
+        (
+            httpx.LocalProtocolError("Illegal header value b'OAuth SECRET'"),
+            "request to Yandex failed: LocalProtocolError",
+        ),
         (httpx.Response(200, text="<html>"), "JSONDecodeError"),
         (httpx.Response(200, json={"status": "error"}), "the Yandex login has expired"),
     ],

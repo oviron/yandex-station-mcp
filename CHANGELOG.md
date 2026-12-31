@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- A failed tool call tells the agent the reason: a network failure or an answer that is not JSON. With MCP SDK 2.x the agent saw only `Error executing tool`.
+- A failed tool call tells the agent the reason: a network failure or an answer that is not JSON. With MCP SDK 2.x the agent saw only `Error executing tool`. Failures are named by their type only, because their text can hold a token.
 
 ## [0.1.1] - 2026-12-31
 
