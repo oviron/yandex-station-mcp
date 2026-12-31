@@ -4,6 +4,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Added
+
+- The server reports its version to the client.
+
+### Fixed
+
+- Two actions sent to one speaker at the same moment no longer replace each other: the server runs them one at a time.
+- Saving the login no longer changes the permissions of an existing folder, for example one set in `YANDEX_STATION_CONFIG`. A folder the server creates still gets mode `0700`.
+- The lower bound of the MCP SDK is 1.21.1. Older versions were allowed but do not start with current Pydantic.
+- README: corrected the advice for an expired login and other details.
+
 ## [0.1.0] - 2026-12-31
 
 First release.
@@ -16,5 +29,6 @@ First release.
 - Tool annotations that separate reading from actions people can hear.
 - Support for MCP SDK 1.x and 2.x on Python 3.11 to 3.14.
 
-[Unreleased]: https://github.com/oviron/yandex-station-mcp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/oviron/yandex-station-mcp/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/oviron/yandex-station-mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/oviron/yandex-station-mcp/releases/tag/v0.1.0

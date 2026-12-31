@@ -62,13 +62,13 @@ uv tool install git+https://github.com/oviron/yandex-station-mcp
 
 If the shell does not find the command afterwards, run `uv tool update-shell` and open a new terminal.
 
-To stay on one release, add its tag: `@v0.1.0` at the end of the address.
+To stay on one release, add its tag: `@v0.1.1` at the end of the address.
 [Releases](https://github.com/oviron/yandex-station-mcp/releases) also have the wheel, `SHA256SUMS` and a build
 attestation, which you can check with the GitHub CLI:
 
 ```bash
-gh release download v0.1.0 --repo oviron/yandex-station-mcp --pattern '*.whl'
-gh attestation verify yandex_station_mcp-0.1.0-py3-none-any.whl --repo oviron/yandex-station-mcp
+gh release download v0.1.1 --repo oviron/yandex-station-mcp --pattern '*.whl'
+gh attestation verify yandex_station_mcp-0.1.1-py3-none-any.whl --repo oviron/yandex-station-mcp
 ```
 
 ## Sign in
@@ -181,13 +181,15 @@ It connects to `passport.yandex.ru`, `mobileproxy.passport.yandex.net`, `iot.qua
 - Speakers that someone shared with you are not listed, nor are devices without cloud scenarios, such as modules and
   TVs.
 - Commands are in Russian, as you would say them to Alice.
-- Send actions to one speaker one after another. Two at the same moment share its scenario, and one can replace the
-  other.
+- Actions for one speaker share its scenario, so the server runs them one at a time. Two clients that each start their
+  own server do not wait for each other, and one action can replace the other.
 
 ## Security and revoking access
 
 The x-token opens your **whole Yandex account**, not only the speakers. It is kept in plain text in
 `~/.config/yandex-station-mcp/account.json`, readable only by your user (mode `0600`). Do not share or commit this file.
+If the folder does not exist, the server creates it with mode `0700`; it does not change the permissions of an existing
+folder.
 
 To cut off access, open [Yandex ID, Security](https://id.yandex.ru/security), then **Devices**, and choose **Sign out
 everywhere**. It signs you out on your own devices too. Whether this login is shown there as a separate device has not
@@ -217,13 +219,13 @@ Uninstalling does not end the login on the server side; see [above](#security-an
 
 ## Troubleshooting
 
-| Message                               | What to do                                                                     |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| `not logged in`                       | Run `yandex-station-mcp login`.                                                |
-| `the Yandex login has expired`        | The x-token no longer works. Log in again.                                     |
-| `speaker ... is ambiguous or unknown` | The message lists the speakers it knows. Use the id if two have the same name. |
-| `... is offline`                      | Yandex reports the speaker as disconnected. Check its power and Wi-Fi.         |
-| `QR login timed out`                  | Run `login` again, with a larger `--timeout` if you need more time.            |
+| Message                               | What to do                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `not logged in`                       | Run `yandex-station-mcp login`.                                                                         |
+| `the Yandex login has expired`        | The x-token no longer works. Run `yandex-station-mcp login`, then restart the MCP server or the client. |
+| `speaker ... is ambiguous or unknown` | The message lists the speakers it knows. Use the id if two have the same name.                          |
+| `... is offline`                      | Yandex reports the speaker as disconnected. Check its power and Wi-Fi.                                  |
+| `QR login timed out`                  | Run `login` again, with a larger `--timeout` if you need more time.                                     |
 
 If the client cannot start the server at all, use the full path to the command, as in the Claude Desktop example.
 
@@ -232,8 +234,8 @@ If the client cannot start the server at all, use the full path to the command, 
 ```bash
 git clone https://github.com/oviron/yandex-station-mcp
 cd yandex-station-mcp
-uv run pytest                      # offline, no account needed
-uv run --with 'mcp<2' pytest       # the same with MCP SDK 1.x
+uv run pytest                            # offline, no account needed
+uv run --with 'mcp<2' python -m pytest   # the same with MCP SDK 1.x
 uv run ruff check . && uv run ruff format --check .
 uv build
 ```
