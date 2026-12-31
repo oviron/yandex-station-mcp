@@ -62,13 +62,13 @@ uv tool install git+https://github.com/oviron/yandex-station-mcp
 
 Если после этого терминал не находит команду, выполните `uv tool update-shell` и откройте новое окно.
 
-Чтобы остаться на одной версии, добавьте в конец адреса её тег: `@v0.1.1`. В
+Чтобы остаться на одной версии, добавьте в конец адреса её тег: `@v0.1.2`. В
 [релизах](https://github.com/oviron/yandex-station-mcp/releases) лежат также wheel, `SHA256SUMS` и подтверждение сборки,
 которое можно проверить через GitHub CLI:
 
 ```bash
-gh release download v0.1.1 --repo oviron/yandex-station-mcp --pattern '*.whl'
-gh attestation verify yandex_station_mcp-0.1.1-py3-none-any.whl --repo oviron/yandex-station-mcp
+gh release download v0.1.2 --repo oviron/yandex-station-mcp --pattern '*.whl'
+gh attestation verify yandex_station_mcp-0.1.2-py3-none-any.whl --repo oviron/yandex-station-mcp
 ```
 
 ## Вход
@@ -221,13 +221,14 @@ rm -r ~/.config/yandex-station-mcp
 
 ## Если что-то не работает
 
-| Сообщение                             | Что делать                                                                                               |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `not logged in`                       | Выполните `yandex-station-mcp login`.                                                                    |
-| `the Yandex login has expired`        | x-token больше не действует. Выполните `yandex-station-mcp login` и перезапустите MCP-сервер или клиент. |
-| `speaker ... is ambiguous or unknown` | В сообщении перечислены известные колонки. Если названия совпадают, укажите id.                          |
-| `... is offline`                      | Яндекс считает колонку отключённой. Проверьте питание и Wi-Fi.                                           |
-| `QR login timed out`                  | Запустите `login` ещё раз; если не хватает времени, увеличьте `--timeout`.                               |
+| Сообщение                             | Что делать                                                                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `not logged in`                       | Выполните `yandex-station-mcp login`.                                                                                                      |
+| `the Yandex login has expired`        | x-token больше не действует. Выполните `yandex-station-mcp login` и перезапустите MCP-сервер или клиент.                                   |
+| `speaker ... is ambiguous or unknown` | В сообщении перечислены известные колонки. Если названия совпадают, укажите id.                                                            |
+| `... is offline`                      | Яндекс считает колонку отключённой. Проверьте питание и Wi-Fi.                                                                             |
+| `QR login timed out`                  | Запустите `login` ещё раз; если не хватает времени, увеличьте `--timeout`.                                                                 |
+| `request to Yandex failed: ...`       | Нет связи с Яндексом или ответ не пришёл вовремя. Проверьте сеть. Колонка могла выполнить команду: убедитесь в этом, прежде чем повторять. |
 
 Если клиент вообще не может запустить сервер, укажите полный путь к команде, как в примере для Claude Desktop.
 

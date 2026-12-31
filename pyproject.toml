@@ -1,6 +1,6 @@
 [project]
 name = "yandex-station-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "MCP server for Yandex Stations over the Yandex cloud: speak text, send Alice a command, set the volume"
 readme = "README.md"
 license = "MIT"
